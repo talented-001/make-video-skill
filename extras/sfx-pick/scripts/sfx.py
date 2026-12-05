@@ -25,7 +25,7 @@ try:
 except Exception:
     pass
 
-LIB = Path(os.environ.get("SFX_LIB", str(Path.home() / "素材库")))   # 本机音效库，用环境变量 SFX_LIB 指定
+LIB = Path(os.environ.get("SFX_LIB") or Path(__file__).resolve().parents[1] / "素材库")   # 本机音效库：默认是本 skill 自带的 素材库，用环境变量 SFX_LIB 可换
 DL = LIB / "音效-下载"                    # 下载缓存 = 本机库的一部分
 LIB_MANIFEST = DL / "音效清单.json"
 INDEX = LIB / "音效索引.json"

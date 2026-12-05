@@ -4,7 +4,7 @@
 
 作者是零基础、用 AI 做抖音知识/工具介绍视频的普通人，这个 skill 是做视频时一条条审片意见攒出来的。
 
-> ⚠️ 这是作者自己日常用的工作流，**只在 Windows 上测过**，依赖很多要另外安装的工具，路径也要按你自己的电脑改。更适合当“参考 + 改造”的起点，而不是装上就能一键出片。
+> ⚠️ 这是作者自己日常用的工作流，**只在 Windows 上测过**，依赖很多要另外安装的工具（配音软件、模型、Python 库等），**下载下来不能直接出片**。仓库带了一个“检查安装”脚本告诉你缺什么、去哪装，还带了 Kenney 的 CC0 音效和“一键下配乐”脚本，但配音软件和模型还是要你自己装。适合有点动手能力、愿意照着改的人。
 
 ## 它能干什么
 
@@ -35,9 +35,29 @@ references/
   工具实测.md / 剪辑流程.md / 日更快模板.md / 工具箱系列.md   各类活的细则
   选择记录.md / 发布记录.md   空表，给你自己记
 scripts/              配音、字幕、配乐、画面检查、文字检查、计时等脚本（Python / Node）
+  检查安装.py         一键检查：要用的东西装齐没有，缺了哪样、去哪装（只看不改）
+  下载配乐.py         一键下配乐：照清单从 incompetech 官网下 22 首（CC BY，要署名）
 assets/voice/         放你自己的参考录音（仓库里是空的，见里面的 README）
-extras/               配套：sfx-pick（找音效）、handoff（交接本）两个 skill，和 Remotion 通用代码
+assets/配乐清单.json  作者用的 22 首配乐：分类、时长、速度、情绪、下载网址、署名
+extras/               配套：sfx-pick（找音效，自带 Kenney 10 个 CC0 音效包）、handoff（交接本）两个 skill，和 Remotion 通用代码
 ```
+
+## 快速开始
+
+1. 下载仓库，整个文件夹放进 `.claude\skills\make-video\`（细节见下面“怎么装进 Claude Code”）；`extras\sfx-pick` 和 `extras\handoff` 也各自放进 `.claude\skills\`。
+2. 在 skill 文件夹里跑检查，照提示把缺的装上，直到没有 ✘：
+   ```
+   python scripts\检查安装.py
+   ```
+3. 下配乐（约 135MB，已下好的会跳过）：
+   ```
+   python scripts\下载配乐.py
+   ```
+4. 给找音效建索引（自带的 753 个 Kenney 音效马上就能搜）：
+   ```
+   python <sfx-pick 文件夹>\scripts\sfx.py index
+   ```
+5. 新开一个 Claude Code 对话，说“做个讲 XX 的视频”。
 
 ## 要先装什么
 
@@ -102,16 +122,14 @@ pip install numpy pillow sherpa-onnx rapidocr_onnxruntime torch speechbrain
 
 `extras/remotion` 里用到的截图、配音、音效文件（`staticFile(...)` 指的那些）不在仓库里，换成你自己的；`daily/episodes/openmotion.ts` 是作者一条日更的示例。各条片子的画面代码（`画面动效.md` 里提到的 `director04` 等）没放进来。
 
-### 素材（自己准备，仓库不带）
+### 素材
 
-- **配乐**：作者用的是 Kevin MacLeod 在 incompetech.com 发布的曲子（CC BY 4.0，**简介里必须署名**）。放在 `<工作区>\素材库\配乐\`，按情绪分文件夹，再写一个 `配乐清单.json`：
+- **配乐**（仓库不带音频，带清单和下载脚本）：作者用的是 Kevin MacLeod 在 incompetech.com 发布的 22 首曲子（CC BY 4.0，**用了哪首，简介里必须写那首的署名**）。跑 `python scripts\下载配乐.py` 会照 `assets\配乐清单.json` 从官网下到 `<工作区>\素材库\配乐\`（按情绪分 6 个文件夹），同时写一份 `来源和许可.md`，署名照抄里面的就行。想加别的曲子，照清单格式加一条再跑一次：
   ```json
-  [
-    {"分类": "轻快科普", "文件": "轻快科普/曲名.mp3", "曲名": "...", "时长": "03:25",
-     "速度BPM": "96", "情绪": "...", "来源": "网址", "署名": "简介里要写的署名那一行"}
-  ]
+  {"分类": "轻快科普", "文件": "轻快科普/曲名.mp3", "曲名": "...", "时长": "03:25",
+   "速度BPM": "96", "情绪": "...", "来源": "mp3 下载网址", "署名": "简介里要写的署名那一行"}
   ```
-- **音效**：作者用 Kenney（CC0）、Mixkit、Freesound（只挑 CC0）、Pixabay 的音效，下载前看清各自的许可。
+- **音效**：`extras\sfx-pick\素材库\音效-CC0\` 自带 Kenney 的 10 个音效包（753 个，CC0，可商用不用署名）。作者另外还用 Mixkit、Freesound（只挑 CC0）、Pixabay 的音效，这几家的许可不允许再分发，所以不带：sfx-pick 会现搜现下 Mixkit 和 Freesound，Pixabay 要你自己下载。
 - **品牌壳**（角标、字幕样式、片尾卡、封面模板）：`规矩.md` 里写的是作者自己账号的样式，组件代码在 `extras/remotion/src/brand/`，换成你自己的账号名和样式。
 
 ## 怎么装进 Claude Code
@@ -138,7 +156,7 @@ pip install numpy pillow sherpa-onnx rapidocr_onnxruntime torch speechbrain
    | `MV_SIGNATURE` | 你的账号名（`文字检查.py` 不把片尾落款当字幕） | 不排除 |
    | `MV_FONT` | 联系表上写字用的字体 | 微软雅黑粗体 |
 
-5. 新开一个 Claude Code 对话，说“做个讲 XX 的视频”试试。
+5. 跑 `python scripts\检查安装.py`，没有 ✘ 了再新开一个 Claude Code 对话，说“做个讲 XX 的视频”试试。
 
 ## 已知限制
 
@@ -150,4 +168,6 @@ pip install numpy pillow sherpa-onnx rapidocr_onnxruntime torch speechbrain
 
 ## 许可
 
-本仓库里作者自己写的部分（SKILL.md、references、scripts）按 [Apache-2.0 许可](LICENSE) 发布。里面提到的其他工具、skill、模型、素材都归各自的作者，按各自的许可使用；本仓库不包含它们的任何文件。
+本仓库里作者自己写的部分（SKILL.md、references、scripts）按 [Apache-2.0 许可](LICENSE) 发布。里面提到的其他工具、skill、模型、素材都归各自的作者，按各自的许可使用；本仓库不包含它们的程序或模型文件。
+
+唯一带进来的别人的素材是 `extras/sfx-pick/素材库/音效-CC0/` 里 Kenney（kenney.nl）的 10 个音效包，许可 CC0 1.0（公共领域，可以自由分发、商用），每个包里保留了原来的 `License.txt`。`assets/配乐清单.json` 只是曲目信息和官网网址，音频要用 `下载配乐.py` 从官网下载。

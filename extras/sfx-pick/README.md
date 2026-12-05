@@ -81,7 +81,7 @@ flowchart LR
 | [Pixabay](https://pixabay.com/sound-effects/) | 只走浏览器（有 Cloudflare 验证，匿名下载要过验证码）。**登录免费账号后不弹验证码**，Claude 可在浏览器里直接下；没登录就由人在清单页点下载。下载时后台自动入库 | MP3 | 点赞数 | Pixabay 内容许可：可商用、不用署名；排除登记了 YouTube Content ID 的 |
 | [Kenney](https://kenney.nl/assets/category:Audio) | 整包下载（浏览器里点），解压进本机库 | OGG | 无 | CC0 |
 
-> 本仓库**不包含任何音效文件**。Mixkit 和 Pixabay 的许可都不允许把音效单独再分发，或打包进工具里分发；Kenney 的 CC0 音效请到官网下载。
+> 仓库**只带 Kenney 的 10 个 CC0 音效包**（`素材库/音效-CC0/kenney-*`，753 个，约 18MB，每包里有原 License.txt），装上就能搜。Mixkit 和 Pixabay 的许可都不允许把音效单独再分发，或打包进工具里分发，所以不带，用的时候由脚本现搜现下（Mixkit、Freesound）或你自己下载（Pixabay）。第一次用先跑一次 `python scripts\sfx.py index` 建索引。
 
 ---
 
@@ -102,7 +102,7 @@ flowchart LR
 
 | 环境变量 | 作用 | 不设时 |
 |---|---|---|
-| `SFX_LIB` | 本机音效库根目录 | `<用户文件夹>\素材库` |
+| `SFX_LIB` | 本机音效库根目录 | 本 skill 自带的 `素材库\`（已带 Kenney 10 个 CC0 音效包） |
 | `FFMPEG` / `FFPROBE` | ffmpeg、ffprobe 的路径 | 用 PATH 里的 |
 | `SFX_CLAP_PYTHON` | CLAP 专用环境的 python | 当前的 python |
 | `HF_HOME` | CLAP 模型缓存位置（Hugging Face 的标准变量） | Hugging Face 默认位置 |

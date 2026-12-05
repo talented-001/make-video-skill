@@ -26,7 +26,7 @@ try:
 except Exception:
     pass
 
-ROOT = Path(os.environ.get("SFX_LIB", str(Path.home() / "素材库"))) / "音效-Pixabay"
+ROOT = Path(os.environ.get("SFX_LIB") or Path(__file__).resolve().parents[1] / "素材库") / "音效-Pixabay"
 PLAN = ROOT / "待下载清单.json"
 PAGE = ROOT / "待下载清单.html"
 # 浏览器下载会落在哪：系统"下载"文件夹，另外可用环境变量 SFX_DOWNLOADS 加别的文件夹（多个用 ; 隔开）

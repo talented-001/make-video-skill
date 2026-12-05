@@ -24,7 +24,7 @@ except Exception:
 import numpy as np  # noqa: E402
 
 MODEL = "laion/larger_clap_general"                    # Apache-2.0，通用声音（含音效）训练
-LIB = Path(os.environ.get("SFX_LIB", str(Path.home() / "素材库")))
+LIB = Path(os.environ.get("SFX_LIB") or Path(__file__).resolve().parents[1] / "素材库")
 INDEX = LIB / "音效索引.json"
 VEC = LIB / "音效向量.npz"
 RATE, MAX_S = 48000, 10.0

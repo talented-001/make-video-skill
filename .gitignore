@@ -3,3 +3,9 @@ __pycache__/
 models/
 assets/voice/*
 !assets/voice/README.md
+# 音效库里运行时生成的东西、和许可不允许再分发的音效
+extras/sfx-pick/素材库/音效索引.json
+extras/sfx-pick/素材库/音效向量.npz
+extras/sfx-pick/素材库/音效-下载/
+extras/sfx-pick/素材库/音效-Mixkit/
+extras/sfx-pick/素材库/音效-Pixabay/

@@ -14,7 +14,7 @@ import os
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
-# motion-prompt skill 的 data1 文件夹（github.com/showheyohtaki/motion-prompt）
+# motion-prompt skill 的 data\v1 文件夹（github.com/showheyohtaki/motion-prompt）
 if not os.environ.get('MOTION_PROMPT_BASE'):
     sys.exit('先设环境变量 MOTION_PROMPT_BASE = motion-prompt skill 里 data\v1 文件夹的完整路径')
 DATA = Path(os.environ['MOTION_PROMPT_BASE'])
