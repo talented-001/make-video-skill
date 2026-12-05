@@ -36,6 +36,7 @@ references/
   选择记录.md / 发布记录.md   空表，给你自己记
 scripts/              配音、字幕、配乐、画面检查、文字检查、计时等脚本（Python / Node）
 assets/voice/         放你自己的参考录音（仓库里是空的，见里面的 README）
+extras/               配套：sfx-pick（找音效）、handoff（交接本）两个 skill，和 Remotion 通用代码
 ```
 
 ## 要先装什么
@@ -89,13 +90,17 @@ pip install numpy pillow sherpa-onnx rapidocr_onnxruntime torch speechbrain
 | video-talkcraft | 换工具（只在你同意时） | Vincentwei1021 | **PolyForm 非商业**，商用要找作者授权 |
 | marketing-skills 的 social | 写稿参考 | marketingskills 合集 | 见原仓库 |
 
-### 作者自己做的、还没公开的 skill
+### 配套：作者自己做的，放在 `extras/` 里
 
-`SKILL.md` 里会叫到下面三个，它们是作者另外做的，**这个仓库里没有**。没有的话，这几步要你自己处理或者跳过：
+| 文件夹 | 是什么 | 怎么用 |
+|---|---|---|
+| `extras/sfx-pick/` | 找音效 skill：搜本机库 / Mixkit / Freesound，按许可过滤，量起音点，按动画帧号自动卡点 | 跟本 skill 一样整个文件夹放进 `.claude\skills\`；说明见里面的 README |
+| `extras/handoff/` | 交接本 skill：一个对话做不完时把计划和进度写进文件，新对话接着干 | 放进 `.claude\skills\` |
+| `extras/remotion/src/` | 作者 Remotion 项目里的通用代码：`brand/`（品牌壳：角标、字幕、片尾卡、封面模板）、`daily/`（日更快模板）、`lib/`（`timing.ts` 估时间、`words.ts` 逐字时间） | 复制进你自己 Remotion 项目的 `src\`，在 `Root.tsx` 登记；`brand.tsx` 里的 `NAME` 换成你的账号名 |
 
-- `sfx-pick`（找音效、按动作卡点）：没有它就手动找音效，用 `mix_music.py --音效` 把音效轨混进去；
-- `handoff`（交接本：一个对话做不完时把进度写进文件）：没有它就手动记进度；
-- `douyin-summary`（抖音视频总结）：只是作者用来装 Python 依赖的环境，照上面的 `pip install` 装好就行。
+`douyin-summary` 不用装：作者只是借它的 Python 环境，照上面的 `pip install` 装好就行。
+
+`extras/remotion` 里用到的截图、配音、音效文件（`staticFile(...)` 指的那些）不在仓库里，换成你自己的；`daily/episodes/openmotion.ts` 是作者一条日更的示例。各条片子的画面代码（`画面动效.md` 里提到的 `director04` 等）没放进来。
 
 ### 素材（自己准备，仓库不带）
 
@@ -107,7 +112,7 @@ pip install numpy pillow sherpa-onnx rapidocr_onnxruntime torch speechbrain
   ]
   ```
 - **音效**：作者用 Kenney（CC0）、Mixkit、Freesound（只挑 CC0）、Pixabay 的音效，下载前看清各自的许可。
-- **品牌壳**（角标、字幕样式、片尾卡、封面模板）：`规矩.md` 里写的是作者自己账号的样式，组件代码不在仓库里，换成你自己的。
+- **品牌壳**（角标、字幕样式、片尾卡、封面模板）：`规矩.md` 里写的是作者自己账号的样式，组件代码在 `extras/remotion/src/brand/`，换成你自己的账号名和样式。
 
 ## 怎么装进 Claude Code
 
@@ -138,7 +143,7 @@ pip install numpy pillow sherpa-onnx rapidocr_onnxruntime torch speechbrain
 ## 已知限制
 
 - **只在 Windows 11 上测过**。脚本大多是 Python，理论上能跨平台，但没试过。
-- 说明文档里大量写着 `<工作区>\video-samples\src\...`、`<工作区>\作品\...` 这样的路径，那是作者本机的布局；**作者的 Remotion 项目（品牌壳组件、日更模板、`lib\timing.ts`、`lib\words.ts`、各条片子的画面代码）不在这个仓库里**，用到时要你自己建，或让 Claude 照说明重写。
+- 说明文档里大量写着 `<工作区>\video-samples\src\...`、`<工作区>\作品\...` 这样的路径，那是作者本机的布局，要按你自己的改。通用的 Remotion 代码在 `extras/remotion/`，但各条片子的画面代码没放进来，用到时让 Claude 照说明重写。
 - `规矩.md` 是作者按自己账号的口味定的（横屏、暗色金线、宋体、固定配乐音量等），可以当参考，按你的喜好改。
 - 配音只接了 VoiceStudio + VoxCPM2；换别的配音工具要改 `dub.py`。
 - 做一条精品视频要跑很多轮，**很费 Claude 的用量**。
