@@ -54,13 +54,14 @@ def offline(tmp):
     check("本机搜 click 有结果且来自多个包", len(rows) >= 3 and len(packs) >= 2, f"{len(rows)} 条，{packs}")
 
     print("== 测量")
-    whoosh = sfx.LIB / "音效-CC0/remotion/whoosh.wav"
+    # 只用仓库自带的 Kenney 音效，别人下载后也能跑
+    whoosh = sfx.LIB / "音效-CC0/kenney-sci-fi-sounds/Audio/laserLarge_001.ogg"
     i = sfx.analyze_file(whoosh)
     check("analyze 起音 ≤ 最响 ≤ 尾音 ≤ 时长", 0 <= i["onset"] <= i["peak_t"] <= i["tail_end"] <= i["duration"] + 0.01, str(i))
     check("analyze 有高频占比", isinstance(i.get("hf_db"), float))
 
     print("== 处理 / 卡点 / 连听")
-    src = next((sfx.LIB / "音效-Mixkit").glob("1490-*.mp3"))
+    src = sfx.LIB / "音效-CC0/kenney-impact-sounds/Audio/impactBell_heavy_001.ogg"   # 1.7 秒，开头就最响
     out = tmp / "prep.wav"
     sfx.prep(ns(src=str(src), dst=str(out), max=0.5, fade=0.08, peak=-3, keep_head=False))
     j = sfx.analyze_file(out)
@@ -76,7 +77,7 @@ def offline(tmp):
     check("place 最响点落在第 55 帧：不晚、最多早 1 帧", target - 1 / 30 - 0.012 <= m["peak_t"] <= target + 0.012,
           f"实际 {m['peak_t']}s，目标 {target:.3f}s（原文件最响在 {pk}s）")
     rep = tmp / "cues3.json"
-    pop = sorted((sfx.LIB / "音效-Pixabay/pop").glob("*.mp3"))[:2]
+    pop = sorted((sfx.LIB / "音效-CC0/kenney-ui-audio/Audio").glob("click*.ogg"))[:2]
     rep.write_text(json.dumps([{"frame": 55, "every": 6, "count": 5, "kind": "pop", "sfx": [str(x) for x in pop]},
                                {"at": 3, "kind": "click", "sfx": str(src), "from": 0, "len": 1.5}]), encoding="utf-8")
     sfx.place(ns(cues=str(rep), fps=30, mix=None, length=None))
@@ -104,16 +105,19 @@ def offline(tmp):
 
 def clap():
     print("== CLAP 语义搜索")
+    if not (sfx.LIB / "音效向量.npz").exists():   # CLAP 是可选功能：没装专用环境、没建向量就跳过
+        print("  跳过  没有 CLAP 向量库（可选功能，装好 CLAP 环境、设 SFX_CLAP_PYTHON 后跑 sfx.py index）")
+        return
     if not Path(sfx.CLAP_PY).exists():
         check("CLAP 环境存在", False, sfx.CLAP_PY)
         return
     try:
-        rows = sfx.clap_run("text", "typing on a keyboard", "-n", "3")
-        check("按描述搜到打字声（前 3 名里有 typing）", any("typing" in r["path"] for r in rows), str([r["path"] for r in rows]))
-        ref = sfx.LIB / "音效-Mixkit/1490-快速呼啸转场.mp3"
+        rows = sfx.clap_run("text", "shuffling playing cards", "-n", "3")
+        check("按描述搜到扑克牌声（前 3 名里有 card）", any("card" in r["path"] for r in rows), str([r["path"] for r in rows]))
+        ref = sfx.LIB / "音效-CC0/kenney-rpg-audio/Audio/bookFlip1.ogg"
         rows = sfx.clap_run("ref", str(ref), "-n", "3")
-        check("参考声音找相似：第一名是它自己（像 ≈1）", rows and rows[0]["clap"] > 0.99 and "1490" in rows[0]["path"])
-        check("参考声音找相似：第二名也是 whoosh 类", len(rows) > 1 and rows[1]["clap"] > 0.5, str(rows[1:2]))
+        check("参考声音找相似：第一名是它自己（像 ≈1）", rows and rows[0]["clap"] > 0.99 and "bookFlip1" in rows[0]["path"])
+        check("参考声音找相似：第二名也很像", len(rows) > 1 and rows[1]["clap"] > 0.5, str(rows[1:2]))
     except Exception as e:
         check("CLAP 能运行", False, repr(e)[:200])
 
